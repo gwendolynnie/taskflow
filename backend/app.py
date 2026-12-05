@@ -1,4 +1,4 @@
-# версия API на сервере
+# версия API на сервере, правка 2
 from pathlib import Path
 from flask import Flask, jsonify, request
 from models import Project, Task, db
