@@ -13,12 +13,25 @@ class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="open")
-    project_id = db.Column(db.Integer, db.ForeignKey("projects.id"), nullable=False)
+    project_id = db.Column(
+        db.Integer, db.ForeignKey("projects.id"), nullable=False
+    )
     created_at = db.Column(db.DateTime, server_default=db.func.now())
-    updated_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
+    updated_at = db.Column(
+        db.DateTime, server_default=db.func.now(), nullable=False
+    )
     project = db.relationship("Project", back_populates="tasks")
+    comments = db.relationship(
+        "Comment", backref="task", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         db.Index("idx_tasks_status", "status"),
         db.Index("idx_tasks_project", "project_id"),
     )
+
+class Comment(db.Model):
+    __tablename__ = "comments"
+    id = db.Column(db.Integer, primary_key=True)
+    text = db.Column(db.String(300), nullable=False)
+    task_id = db.Column(db.Integer, db.ForeignKey("tasks.id"), nullable=False)
