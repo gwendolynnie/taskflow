@@ -1,12 +1,39 @@
 # учебная версия API: CRUD задач
+import logging
 from pathlib import Path
 from flask import Flask, jsonify, request
 from models import Comment, Project, Task, db
+from auth import auth_bp, bcrypt
+
 
 app = Flask(__name__)
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[logging.FileHandler("app.log"), logging.StreamHandler()],
+)
+app.logger.info("TaskFlow started")
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({"error": "not found"}), 404
+
+
+@app.errorhandler(500)
+def server_error(error):
+    app.logger.exception("Unhandled server error")
+    return jsonify({"error": "internal server error"}), 500
+
+
+bcrypt.init_app(app)
+app.register_blueprint(auth_bp)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///taskflow.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
+
 
 ALLOWED_STATUSES = {"open", "in_progress", "done"}
 
@@ -109,6 +136,7 @@ def delete_task(task_id):
     db.session.commit()
     return "", 204
 
+
 @app.post("/projects")
 def create_project():
     data = request.get_json(silent=True) or {}
@@ -153,5 +181,4 @@ def get_comments(task_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
-
+    app.run(debug=False)
